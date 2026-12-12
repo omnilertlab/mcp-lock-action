@@ -1,0 +1,41 @@
+name: 'mcp-lock — MCP schema drift gate'
+description: 'Fail CI when a pinned MCP server tool schema drifts from mcp-lock.json (OmniLertLab MCP Trust Ledger).'
+author: 'OmniLertLab'
+branding:
+  icon: 'shield'
+  color: 'green'
+inputs:
+  lockfile:
+    description: 'Path to mcp-lock.json'
+    required: false
+    default: 'mcp-lock.json'
+  api:
+    description: 'MCP Trust Ledger API base URL'
+    required: false
+    default: 'https://ledger-api.omnilert.tech'
+  live:
+    description: 'Re-probe servers live instead of comparing against the Ledger baseline (true/false)'
+    required: false
+    default: 'false'
+  strict:
+    description: 'Treat unindexed servers as failures (true/false)'
+    required: false
+    default: 'false'
+  version:
+    description: 'Version of @omnilertlab/mcp-lock to run'
+    required: false
+    default: '0.2.1'
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - name: Verify pinned MCP schemas
+      shell: bash
+      run: |
+        ARGS="verify --lockfile ${{ inputs.lockfile }} --api ${{ inputs.api }}"
+        if [ "${{ inputs.live }}" = "true" ]; then ARGS="$ARGS --live"; fi
+        if [ "${{ inputs.strict }}" = "true" ]; then ARGS="$ARGS --strict"; fi
+        npx -y @omnilertlab/mcp-lock@${{ inputs.version }} $ARGS
