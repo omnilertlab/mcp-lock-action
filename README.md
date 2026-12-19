@@ -1,4 +1,4 @@
-# mcp-lock — MCP schema drift gate
+<div align="center"><img src="assets/logo.svg" alt="mcp-lock-action logo" width="120" height="120" /><h1>mcp-lock-action</h1><p><strong>Fail CI when your pinned MCP tool schemas drift.</strong></p><p><a href="LICENSE"><img src="https://img.shields.io/badge/Licence-MIT-8B5CF6.svg" alt="Licence: MIT" /></a></p><p><a href="SECURITY.md">Security</a> · <a href="https://github.com/omnilertlab/mcp-lock-action/issues">Issues</a></p></div>
 
 [![MCP Trust Ledger](https://ledger-api.omnilert.tech/v1/badge/omnilertlab-compliance-api.svg)](https://ledger.omnilert.tech/server/omnilertlab-compliance-api)
 
