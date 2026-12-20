@@ -34,8 +34,27 @@ runs:
         node-version: '22'
     - name: Verify pinned MCP schemas
       shell: bash
+      env:
+        INPUT_LOCKFILE: ${{ inputs.lockfile }}
+        INPUT_API: ${{ inputs.api }}
+        INPUT_LIVE: ${{ inputs.live }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_VERSION: ${{ inputs.version }}
       run: |
-        ARGS="verify --lockfile ${{ inputs.lockfile }} --api ${{ inputs.api }}"
-        if [ "${{ inputs.live }}" = "true" ]; then ARGS="$ARGS --live"; fi
-        if [ "${{ inputs.strict }}" = "true" ]; then ARGS="$ARGS --strict"; fi
-        npx -y @omnilertlab/mcp-lock@${{ inputs.version }} $ARGS
+        # Inputs arrive via env, never interpolated into the script, so a
+        # crafted input value cannot break out into shell commands.
+        case "$INPUT_LIVE" in
+          true|false) ;;
+          *) echo "::error::live must be true or false (got '$INPUT_LIVE')"; exit 2 ;;
+        esac
+        case "$INPUT_STRICT" in
+          true|false) ;;
+          *) echo "::error::strict must be true or false (got '$INPUT_STRICT')"; exit 2 ;;
+        esac
+        if ! printf '%s' "$INPUT_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$'; then
+          echo "::error::version must be an exact semver pin (got '$INPUT_VERSION')"; exit 2
+        fi
+        ARGS=(verify --lockfile "$INPUT_LOCKFILE" --api "$INPUT_API")
+        if [ "$INPUT_LIVE" = "true" ]; then ARGS+=(--live); fi
+        if [ "$INPUT_STRICT" = "true" ]; then ARGS+=(--strict); fi
+        npx -y "@omnilertlab/mcp-lock@$INPUT_VERSION" "${ARGS[@]}"
